@@ -1,104 +1,34 @@
-# Telco Customer Churn Prediction
+# Telecom customer churn
 
-Customer churn is a critical problem in the telecom industry, as retaining existing customers is significantly cheaper than acquiring new ones.
+A retention team has to decide how many customers to contact. At the default 0.50 cutoff, the logistic regression model flagged **330** of 1,407 test customers. A cutoff selected using training folds flagged **556**, raising recall from **57.2% to 75.9%** while reducing precision.
 
-This project builds a **machine learning workflow** to predict whether a telecom customer will churn using historical customer, service, and billing data.
+[Notebook](notebooks/Telco%20Customer%20Churn.ipynb) · [IBM Telco dataset](data/Telco-Customer-Churn.csv)
 
----
+## Results
 
-## Problem Statement
+| Cutoff | Customers flagged | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|
+| 0.50 default | 330 | 0.648 | 0.572 | 0.608 |
+| 0.30 selected on training data | 556 | 0.511 | 0.759 | 0.611 |
 
-The objective of this project is to predict whether a customer will churn based on available customer attributes.
+The model achieved **0.836 ROC AUC** and **0.623 average precision** on a test set with 374 churners. Lowering the threshold adds 226 contacts. Whether that is worthwhile depends on the cost and effectiveness of outreach, which this dataset does not measure.
 
-This is formulated as a **binary classification problem**:
-- `1` → Customer churns  
-- `0` → Customer stays  
+## How the comparison works
 
----
+1. Read 7,043 customer records, remove the identifier and convert total charges to numbers. Exclude 11 rows with missing charges.
+2. Split the remaining 7,032 records into 5,625 training and 1,407 test rows, stratifying on churn.
+3. Fit preprocessing and logistic regression in each of five training folds. Standardize numeric inputs and one-hot encode categories.
+4. Select the cutoff that maximizes F1 on out-of-fold training probabilities. Refit on the training set, then evaluate both cutoffs on the same test customers.
 
-## Dataset
+The split is reused from the earlier analysis. A fresh cohort would help validate the outreach rule before a campaign.
 
-- Source: IBM Telco Customer Churn dataset  
-- Size: ~7,000 customer records  
-- Target variable: `Churn`  
+## Run
 
-Key features include:
-- Customer tenure  
-- Monthly and total charges  
-- Contract and payment information  
-- Internet and phone services  
+Use Python 3.12 in a virtual environment from the repository root.
 
-> The `TotalCharges` column required cleaning due to non-numeric values.
+```bash
+python -m pip install -r requirements.txt
+jupyter notebook "notebooks/Telco Customer Churn.ipynb"
+```
 
----
-
-## Data Preparation
-
-The following preprocessing steps were applied:
-
-- Converted `TotalCharges` to numeric and handled missing values  
-- Dropped the customer identifier column (`customerID`)  
-- Identified numerical and categorical feature sets  
-- Applied:
-  - **StandardScaler** to numerical features  
-  - **OneHotEncoder (handle_unknown='ignore')** to categorical features  
-
-All preprocessing was implemented using **scikit-learn’s `ColumnTransformer` and `Pipeline`** to ensure consistent and reproducible transformations.
-
----
-
-## Exploratory Analysis
-
-Exploratory data analysis was conducted using visualizations to understand churn behavior and feature distributions.
-
-Key observations:
-- Higher churn rates among customers with **short tenure**
-- Increased churn for **month-to-month contracts**
-- Differences in churn behavior across internet service types  
-
-EDA was used strictly for understanding data patterns.
-
----
-
-## Modeling
-
-The dataset was split into training and test sets using a **stratified train-test split**.
-
-Model trained:
-- **Logistic Regression** (`max_iter=1000`)
-
-The model was trained as part of a complete preprocessing and modeling pipeline.
-
----
-
-## Evaluation
-
-Model performance was evaluated on the test set using:
-- Precision  
-- Recall  
-
-Both predicted class labels and churn probabilities were generated from the trained model.
-
----
-
-## Key Findings
-
-- Customer tenure and contract type showed strong association with churn  
-- Logistic Regression provided a simple and interpretable baseline model  
-- Pipeline-based preprocessing ensured clean and reproducible modeling  
-
----
-
-## Tools & Libraries
-
-Python, Pandas, NumPy, scikit-learn, Matplotlib, Seaborn, Jupyter Notebook, Git
-
----
-
-## Summary
-
-- Built a complete preprocessing and modeling pipeline using scikit-learn  
-- Properly handled categorical and numerical features  
-- Developed a reproducible baseline churn prediction model  
-
-This project demonstrates **core machine learning workflow skills** applied to a real-world telecom dataset.
+Run the cells from top to bottom to reproduce the threshold search, test metrics and confusion matrices.
